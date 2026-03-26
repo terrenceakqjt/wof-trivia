@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wings of Fire Trivia</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #0a0f1a;
+      background-image:
+        radial-gradient(ellipse at 15% 40%, rgba(20, 80, 160, 0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 20%, rgba(180, 40, 20, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 90%, rgba(20, 120, 60, 0.12) 0%, transparent 50%),
+        url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Cpath d='M40 0 L44 16 L60 16 L47 26 L52 42 L40 32 L28 42 L33 26 L20 16 L36 16Z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      color: #e8f0ff;
+      font-family: 'Lora', serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container { width: 100%; max-width: 720px; }
+
+    .header { text-align: center; margin-bottom: 32px; }
+
+    .header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #4a9eff 0%, #a0d0ff 40%, #ff7a40 70%, #ffaa60 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .header .subtitle {
+      font-style: italic;
+      color: #6888aa;
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0;
+      color: #2a4a6a;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, #2a4a6a, transparent);
+    }
+
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(74, 158, 255, 0.15);
+      border-radius: 12px;
+      padding: 32px;
+      backdrop-filter: blur(4px);
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 2px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(to right, #4a9eff, #ff7a40);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      font-size: 0.82rem;
+      color: #6888aa;
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.08em;
+    }
+
+    .category-badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.06em;
+      border: 1px solid;
+    }
+
+    .cat-tribes    { background: rgba(74,158,255,0.1);  border-color: rgba(74,158,255,0.35);  color: #7ab8ff; }
+    .cat-dragonets { background: rgba(80,200,120,0.1);  border-color: rgba(80,200,120,0.35);  color: #80d8a0; }
+    .cat-war       { background: rgba(255,100,60,0.1);  border-color: rgba(255,100,60,0.35);  color: #ff9070; }
+    .cat-arc1      { background: rgba(200,140,60,0.1);  border-color: rgba(200,140,60,0.35);  color: #e0b870; }
+    .cat-arc2      { background: rgba(160,80,220,0.1);  border-color: rgba(160,80,220,0.35);  color: #c090f0; }
+    .cat-magic     { background: rgba(60,200,220,0.1);  border-color: rgba(60,200,220,0.35);  color: #70d8e8; }
+
+    .question-text {
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      line-height: 1.7;
+      margin-bottom: 28px;
+      color: #e8f0ff;
+    }
+
+    .choices { display: grid; gap: 11px; }
+
+    .choice-btn {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(74,158,255,0.12);
+      border-radius: 8px;
+      padding: 13px 17px;
+      text-align: left;
+      color: #b8cce0;
+      font-family: 'Lora', serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .choice-btn:hover:not(:disabled) {
+      background: rgba(74,158,255,0.08);
+      border-color: rgba(74,158,255,0.35);
+      color: #e8f0ff;
+      transform: translateX(4px);
+    }
+    .choice-btn .letter {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(74,158,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(74,158,255,0.2);
+      transition: all 0.18s ease;
+    }
+    .choice-btn.correct {
+      background: rgba(72,199,116,0.12);
+      border-color: rgba(72,199,116,0.45);
+      color: #a0f0c0;
+    }
+    .choice-btn.correct .letter {
+      background: rgba(72,199,116,0.25);
+      border-color: rgba(72,199,116,0.55);
+    }
+    .choice-btn.wrong {
+      background: rgba(220,80,60,0.1);
+      border-color: rgba(220,80,60,0.4);
+      color: #f0a8a0;
+    }
+    .choice-btn.wrong .letter {
+      background: rgba(220,80,60,0.2);
+      border-color: rgba(220,80,60,0.5);
+    }
+    .choice-btn.reveal {
+      background: rgba(72,199,116,0.07);
+      border-color: rgba(72,199,116,0.28);
+      color: #80d8a8;
+    }
+    .choice-btn:disabled { cursor: default; transform: none; }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct-fb {
+      background: rgba(72,199,116,0.07);
+      border: 1px solid rgba(72,199,116,0.22);
+      color: #a8f0c8;
+    }
+    .feedback.wrong-fb {
+      background: rgba(220,80,60,0.07);
+      border: 1px solid rgba(220,80,60,0.2);
+      color: #f0c0c0;
+    }
+    .feedback strong {
+      display: block;
+      margin-bottom: 5px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.07em;
+    }
+
+    .next-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      background: linear-gradient(135deg, #1a4a8a, #2a6acc);
+      border: 1px solid rgba(74,158,255,0.3);
+      border-radius: 8px;
+      color: #a8d0ff;
+      font-family: 'Cinzel', serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: none;
+    }
+    .next-btn.show { display: block; }
+    .next-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+    .score-strip {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 18px;
+      padding: 11px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(74,158,255,0.08);
+      border-radius: 8px;
+    }
+    .score-item { text-align: center; }
+    .score-item .val {
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #4a9eff;
+      line-height: 1;
+    }
+    .score-item .lbl {
+      font-size: 0.7rem;
+      color: #3a5a7a;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Results */
+    #results-screen { display: none; }
+    #results-screen.show { display: block; }
+    #game-screen { display: block; }
+    #game-screen.hidden { display: none; }
+    #start-screen { display: block; }
+    #start-screen.hidden { display: none; }
+
+    .results-icon { font-size: 3.8rem; text-align: center; margin-bottom: 14px; }
+    .results-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(135deg, #4a9eff, #a0d0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .results-tagline {
+      text-align: center;
+      color: #6888aa;
+      font-style: italic;
+      margin-bottom: 24px;
+      font-size: 0.93rem;
+    }
+    .final-score-display { text-align: center; margin: 22px 0; }
+    .final-score-display .big {
+      font-family: 'Cinzel', serif;
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: #4a9eff;
+      line-height: 1;
+    }
+    .final-score-display .out-of { font-size: 0.95rem; color: #6888aa; margin-top: 4px; }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(74,158,255,0.1);
+      border-radius: 8px;
+      padding: 13px;
+      text-align: center;
+    }
+    .stat-box .sv { font-family: 'Cinzel', serif; font-size: 1.6rem; font-weight: 700; color: #4a9eff; }
+    .stat-box .sl { font-size: 0.7rem; color: #3a5a7a; letter-spacing: 0.06em; font-family: 'Cinzel', serif; }
+
+    .restart-btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #1a4a8a, #2a6acc);
+      border: 1px solid rgba(74,158,255,0.3);
+      border-radius: 8px;
+      color: #a8d0ff;
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .restart-btn:hover { filter: brightness(1.15); transform: translateY(-2px); }
+
+    /* Start screen */
+    .start-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.3rem, 4vw, 2rem);
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(135deg, #4a9eff, #a0d0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+    .start-desc {
+      text-align: center;
+      color: #6888aa;
+      font-style: italic;
+      margin-bottom: 26px;
+      line-height: 1.75;
+      font-size: 0.95rem;
+    }
+
+    .start-game-btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #1a4a8a, #2a6acc);
+      border: 1px solid rgba(74,158,255,0.3);
+      border-radius: 8px;
+      color: #a8d0ff;
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .start-game-btn:hover { filter: brightness(1.15); transform: translateY(-2px); }
+
+    .legend-note {
+      margin-top: 18px;
+      text-align: center;
+      font-style: italic;
+      font-size: 0.8rem;
+      color: #2a4a6a;
+      padding-top: 18px;
+      border-top: 1px solid rgba(74,158,255,0.06);
+    }
+
+    /* Tribe color dots for category badges */
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Wings of Fire Trivia</h1>
+    <div class="divider">&#9670;</div>
+    <p class="subtitle">Books 1–9 &nbsp;|&nbsp; The Dragonet Prophecy &amp; Jade Mountain Prophecy</p>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="start-screen" class="card">
+    <p class="start-title">Are You Ready?</p>
+    <p class="start-desc">
+      Six tribes. Two prophecies. 35 questions.<br>
+      One chance to prove you know Pyrrhia inside and out.
+    </p>
+    <button class="start-game-btn" onclick="startGame()">TAKE FLIGHT</button>
+    <p class="legend-note">Covers Books 1–9 only &nbsp;·&nbsp; Answers may contain spoilers</p>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="hidden card">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="question-meta">
+      <span id="q-counter">Question 1 of 10</span>
+      <span class="category-badge" id="q-category">Tribes</span>
+    </div>
+    <p class="question-text" id="question-text"></p>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">NEXT QUESTION &rarr;</button>
+    <div class="score-strip">
+      <div class="score-item"><div class="val" id="score-correct">0</div><div class="lbl">CORRECT</div></div>
+      <div class="score-item"><div class="val" id="score-wrong">0</div><div class="lbl">WRONG</div></div>
+      <div class="score-item"><div class="val" id="score-streak">0</div><div class="lbl">STREAK</div></div>
+    </div>
+  </div>
+
+  <!-- Results Screen -->
+  <div id="results-screen" class="card">
+    <div class="results-icon" id="results-icon">🐉</div>
+    <p class="results-title" id="results-title">Trial Complete</p>
+    <p class="results-tagline" id="results-tagline">The prophecy has been fulfilled.</p>
+    <div class="final-score-display">
+      <div class="big" id="final-score-pct">0%</div>
+      <div class="out-of" id="final-score-frac">0 / 0 correct</div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="sv" id="stat-correct">0</div><div class="sl">CORRECT</div></div>
+      <div class="stat-box"><div class="sv" id="stat-wrong">0</div><div class="sl">WRONG</div></div>
+      <div class="stat-box"><div class="sv" id="stat-streak">0</div><div class="sl">BEST STREAK</div></div>
+      <div class="stat-box"><div class="sv" id="stat-rank">—</div><div class="sl">RANK</div></div>
+    </div>
+    <button class="restart-btn" onclick="showStart()">FLY AGAIN</button>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  // ── TRIBES ────────────────────────────────────────────────────────────────
+  {
+    category: "Tribes", catClass: "cat-tribes",
+    question: "Which dragon tribe can change the color and pattern of their scales at will?",
+    choices: ["IceWings", "NightWings", "RainWings", "MudWings"],
+    answer: 2,
+    explanation: "RainWings have chromatophores that let them shift colors — useful for camouflage or expressing emotion. They also spit caustic venom that can dissolve almost anything."
+  },
+  {
+    category: "Tribes", catClass: "cat-tribes",
+    question: "What breath weapon do IceWings use, and what does it do?",
+    choices: ["Frostbreath — instantly freezes whatever it touches", "Venom spray — dissolves scales", "Flame — hotter than any other tribe's fire", "Lightning — stuns enemies"],
+    answer: 0,
+    explanation: "IceWings exhale frostbreath, a freezing blast that can flash-freeze another dragon solid. A direct hit to the face is nearly always fatal."
+  },
+  {
+    category: "Tribes", catClass: "cat-tribes",
+    question: "SeaWings have glowing markings on their scales. What ability do these markings help with?",
+    choices: ["Luring prey in deep water", "Communicating silently underwater using a light language", "Blinding enemies in dark caves", "Sensing vibrations in water"],
+    answer: 1,
+    explanation: "SeaWings use their bioluminescent stripes to communicate in a complex 'aquatic' sign language underwater, where spoken words can't be heard."
+  },
+  {
+    category: "Tribes", catClass: "cat-tribes",
+    question: "SandWings have a barbed tail with a unique ability. What does it do?",
+    choices: ["It can regenerate if severed", "It delivers a lethal venom", "It can sense heat underground", "It can dig through rock"],
+    answer: 1,
+    explanation: "A SandWing's barbed tail delivers a venomous sting. The venom spreads through the body and is fatal if not treated — it was famously used by a scavenger to kill Queen Oasis, starting the succession war."
+  },
+  {
+    category: "Tribes", catClass: "cat-tribes",
+    question: "In IceWing society, what determines a dragon's social status and privileges?",
+    choices: ["Combat victories in royal tournaments", "A strictly maintained ranking system where every dragon is assigned a numbered rank", "How many animus ancestors they have", "Birth order within the royal family"],
+    answer: 1,
+    explanation: "IceWings are organized into a rigid hierarchy — every dragon has a rank number. It determines housing, food, and who you're allowed to speak to. Winter's family holds a very high rank."
+  },
+  {
+    category: "Tribes", catClass: "cat-tribes",
+    question: "What did MudWings use their fire for, given that it is weaker than other tribes'?",
+    choices: ["Heating their muddy burrows and warming themselves to boost their firepower", "Cooking fish in their marshes", "Signaling across the swamps", "They cannot breathe fire at all"],
+    answer: 0,
+    explanation: "MudWings have weaker fire but can build it up by warming themselves — lying in fire or heat first. They also have tough, armored scales and are strong swimmers."
+  },
+  {
+    category: "Tribes", catClass: "cat-tribes",
+    question: "What is a MudWing 'bigwings,' and how is one identified at hatching?",
+    choices: ["The largest hatchling — destined to be queen or king", "The first hatchling from a blood-red egg — protector of the sibling group", "A MudWing born with silver scales", "The only hatchling to survive a clutch"],
+    answer: 1,
+    explanation: "A blood-red MudWing egg produces the 'bigwings' — the firstborn sibling-protector of the clutch. Clay is a bigwings, and this instinct to protect his friends drives much of his character."
+  },
+
+  // ── THE DRAGONETS ─────────────────────────────────────────────────────────
+  {
+    category: "The Dragonets", catClass: "cat-dragonets",
+    question: "The five dragonets of destiny each belong to a different tribe. Which tribe is Clay from?",
+    choices: ["SkyWing", "MudWing", "SandWing", "NightWing"],
+    answer: 1,
+    explanation: "Clay is the MudWing dragonet of destiny. He narrates Book 1: The Dragonet Prophecy. His warmth and protectiveness make him the emotional core of the group."
+  },
+  {
+    category: "The Dragonets", catClass: "cat-dragonets",
+    question: "What physical trait makes Sunny stand out as unusual for a SandWing?",
+    choices: ["Her scales are blue instead of gold", "She lacks the venomous barbed tail typical of SandWings", "She has feathered wings", "She breathes ice instead of fire"],
+    answer: 1,
+    explanation: "Sunny has no venomous barb on her tail and unusually bright golden scales — both rare for SandWings. This made others doubt she was truly the SandWing of the prophecy. Her father is actually a NightWing, explaining her unusual appearance."
+  },
+  {
+    category: "The Dragonets", catClass: "cat-dragonets",
+    question: "What secret does Sunny uncover about her father in Book 5: The Brightest Night?",
+    choices: ["He is a MudWing general", "He is the NightWing animus Stonemover, who turned himself to stone with overuse of magic", "He is King Gill of the SeaWings", "He was the original author of the Dragonet Prophecy"],
+    answer: 1,
+    explanation: "Sunny's father is Stonemover, a NightWing animus who used his power so many times that he slowly petrified himself. This explains her unusual appearance — small horns, bright scales, no barb."
+  },
+  {
+    category: "The Dragonets", catClass: "cat-dragonets",
+    question: "Which organization raised the five dragonets in a secret cave, preparing them to fulfill the prophecy?",
+    choices: ["The Eye of Onyx Council", "The Talons of Peace", "The Royal Order of Pyrrhia", "The NightWing Conclave"],
+    answer: 1,
+    explanation: "The Talons of Peace was an organization devoted to ending the war through the prophecy. They secretly raised the dragonets under a mountain, guarded by Kestrel (SkyWing), Webs (SeaWing), and Dune (SandWing)."
+  },
+  {
+    category: "The Dragonets", catClass: "cat-dragonets",
+    question: "What happens to Starflight's eyesight during the volcanic eruption at the end of Book 4?",
+    choices: ["Nothing — he escapes unharmed", "He is permanently blinded", "He temporarily loses his sight but recovers", "He goes blind but gains prophetic visions instead"],
+    answer: 1,
+    explanation: "Starflight is permanently blinded during the volcanic eruption on the NightWing island. Despite losing his sight, he goes on to help found Jade Mountain Academy and run its extensive library."
+  },
+  {
+    category: "The Dragonets", catClass: "cat-dragonets",
+    question: "Glory is a RainWing and the most underestimated of the five dragonets. What combat ability makes her genuinely fearsome?",
+    choices: ["She can turn invisible", "Her venom spit dissolves scales and flesh on contact", "She can generate electrical shocks through her wings", "She can control other dragons' emotions"],
+    answer: 1,
+    explanation: "Glory's venom is highly corrosive — she used it to permanently scar Queen Scarlet's face, something no weapon had managed to do. This gave Scarlet a deep, obsessive grudge against the dragonets."
+  },
+
+  // ── THE WAR ───────────────────────────────────────────────────────────────
+  {
+    category: "The War", catClass: "cat-war",
+    question: "The War of SandWing Succession started when Queen Oasis was killed. Who killed her?",
+    choices: ["Her daughter Burn", "Scavengers (small humans)", "A NightWing assassin", "A SkyWing raiding party"],
+    answer: 1,
+    explanation: "Three scavengers broke into Queen Oasis's treasury. When she confronted them, one scavenger — later revealed to be a significant figure in other storylines — killed her, leaving the throne to be fought over by her three daughters."
+  },
+  {
+    category: "The War", catClass: "cat-war",
+    question: "Which of the three SandWing claimants did the IceWings support, and why?",
+    choices: ["Burn — because she was the strongest", "Blaze — because she was easily controlled and would stay indebted to them", "Blister — because she promised them the northern territories", "None — the IceWings stayed neutral"],
+    answer: 1,
+    explanation: "Queen Glacier backed Blaze — the weakest and most vain of the three sisters. The IceWings calculated that a Blaze victory would leave her indebted and easy to control. Blister, by contrast, had aligned herself with the NightWings."
+  },
+  {
+    category: "The War", catClass: "cat-war",
+    question: "What magical artifact does Sunny use in Book 5 to determine who should rightfully rule the SandWings?",
+    choices: ["The Scepter of Queen Oasis", "The Eye of Onyx", "The Obsidian Mirror", "The First Wing Crown"],
+    answer: 1,
+    explanation: "The Eye of Onyx is an ancient gem that destroys any SandWing who holds it without a rightful claim. Blister is killed when she touches it. Thorn holds it safely and is crowned queen."
+  },
+  {
+    category: "The War", catClass: "cat-war",
+    question: "Who becomes Queen of the SandWings at the end of Book 5: The Brightest Night?",
+    choices: ["Sunny", "Blaze", "Blister", "Thorn"],
+    answer: 3,
+    explanation: "Thorn — leader of an outlaw group called the Outclaws, and Sunny's mother — becomes the new SandWing queen. She is a tough, pragmatic queen chosen by Sunny using the Eye of Onyx."
+  },
+
+  // ── BOOKS 1–5 (Arc 1) ─────────────────────────────────────────────────────
+  {
+    category: "Books 1–5", catClass: "cat-arc1",
+    question: "In Book 1, the dragonets are captured and forced to fight in an arena. Which queen runs this arena?",
+    choices: ["Queen Glacier of the IceWings", "Queen Scarlet of the SkyWings", "Queen Coral of the SeaWings", "Queen Burn of the SandWings"],
+    answer: 1,
+    explanation: "Queen Scarlet, the dramatic and cruel ruler of the SkyWings, captures the dragonets and forces them to fight prisoners in her arena. She becomes a persistent villain throughout the series."
+  },
+  {
+    category: "Books 1–5", catClass: "cat-arc1",
+    question: "In Book 2: The Lost Heir, Tsunami discovers she is a SeaWing princess. What dark secret is she also forced to uncover about the underwater palace?",
+    choices: ["Her mother Queen Coral is plotting to betray the dragonets", "An enchanted statue made by an animus princess is murdering the royal dragonets", "The SeaWings are secretly allied with Blister", "Her father was killed by an IceWing spy"],
+    answer: 1,
+    explanation: "The animus princess Orca, who died in a queen's challenge against Coral long ago, had enchanted a statue to keep killing all royal female dragonets forever — ensuring no daughter could ever surpass her. Tsunami destroys the statue."
+  },
+  {
+    category: "Books 1–5", catClass: "cat-arc1",
+    question: "In Book 3: The Hidden Kingdom, who had been secretly kidnapping RainWings from the rainforest?",
+    choices: ["SandWing slavers working for Blister", "The NightWings, to experiment with their venom", "SkyWing soldiers on Queen Scarlet's orders", "Rogue MudWings living in the swamp"],
+    answer: 1,
+    explanation: "The NightWings had been abducting RainWings and subjecting them to venom experiments. Glory leads the other dragonets to the NightWing island to rescue them, and ultimately becomes Queen of the RainWings."
+  },
+  {
+    category: "Books 1–5", catClass: "cat-arc1",
+    question: "What shocking truth does Morrowseer reveal about the Dragonet Prophecy in Book 4: The Dark Secret?",
+    choices: ["The real dragonets all died before the events of Book 1", "He invented the prophecy — NightWings fabricated it to gain political power", "The prophecy was written by scavengers, not dragons", "The five dragonets are only half of a two-part prophecy"],
+    answer: 1,
+    explanation: "Morrowseer reveals that NightWings fabricated the prophecy to gain influence and justify their alliance with Blister. Their supposed powers of prophecy and mind-reading were largely fake — a result of living on a toxic volcano rather than under three full moons."
+  },
+  {
+    category: "Books 1–5", catClass: "cat-arc1",
+    question: "What catastrophic event at the end of Book 4 destroys the NightWing island and forces them to flee?",
+    choices: ["A tsunami from a SeaWing queen's magic", "The volcano on the island erupts", "An IceWing army freezes and shatters the island", "A plague wipes out most of the population"],
+    answer: 1,
+    explanation: "The volcano on the NightWing island finally erupts, making the island uninhabitable. The surviving NightWings are forced to relocate to the rainforest — now under Glory's rule — as refugees."
+  },
+  {
+    category: "Books 1–5", catClass: "cat-arc1",
+    question: "In Book 3, what new title does Glory claim at the end of the story?",
+    choices: ["Commander of the NightWing army", "Queen of the RainWings", "Ambassador of Pyrrhia", "Guardian of the Dragonets"],
+    answer: 1,
+    explanation: "Glory challenges and defeats the existing RainWing queen in a queen's challenge, becoming Queen of the RainWings. She is the first of the dragonets to claim royal power, and proves to be a sharp, decisive ruler."
+  },
+
+  // ── BOOKS 6–9 (Arc 2) ─────────────────────────────────────────────────────
+  {
+    category: "Books 6–9", catClass: "cat-arc2",
+    question: "At the start of the second arc, the dragonets establish a school to mix dragon tribes and end prejudice. What is it called?",
+    choices: ["The Pyrrhian Academy", "Jade Mountain Academy", "The Crystal Peak School", "The Prophecy Institute"],
+    answer: 1,
+    explanation: "Jade Mountain Academy is founded inside Jade Mountain. Students are divided into mixed-tribe 'winglets' — the idea being that young dragons who grow up together across tribal lines will be less likely to go to war as adults."
+  },
+  {
+    category: "Books 6–9", catClass: "cat-arc2",
+    question: "In Book 6: Moon Rising, Moonwatcher secretly possesses rare NightWing powers. What are they?",
+    choices: ["She can breathe fire hotter than any NightWing alive", "She can read minds and receive prophetic visions of the future", "She can turn invisible and walk through walls", "She can summon storms and control weather"],
+    answer: 1,
+    explanation: "Moon has genuine NightWing powers — mind-reading and prophetic visions — which are extremely rare. She hides them at first, fearing other students would distrust her. A mysterious voice in her visions turns out to be Darkstalker."
+  },
+  {
+    category: "Books 6–9", catClass: "cat-arc2",
+    question: "In Book 6, who was responsible for setting off the deadly explosions inside Jade Mountain Academy?",
+    choices: ["Sora, a MudWing seeking revenge for her sister", "Icicle, Winter's sister, on a mission for Queen Scarlet", "Onyx, a SandWing spy for the Talons of Power", "Carnelian, a SkyWing with a grudge against Glory"],
+    answer: 1,
+    explanation: "Icicle, an IceWing sent by the scarred and vengeful Queen Scarlet, caused the explosions. Her true mission was to assassinate Starflight as payment for Scarlet finding her brother Hailstorm."
+  },
+  {
+    category: "Books 6–9", catClass: "cat-arc2",
+    question: "In Book 7: Winter Turning, the SkyWing named 'Pyrite' is not who she seems. Who is Pyrite actually?",
+    choices: ["Queen Scarlet disguised to spy on Winter", "Hailstorm — Winter's brother — enchanted to believe he is a SkyWing", "A half-IceWing half-SkyWing dragon from the mountains", "One of Queen Glacier's daughters in hiding"],
+    answer: 1,
+    explanation: "Hailstorm was captured and enchanted using a SkyWing scale — he genuinely believed he was a SkyWing named Pyrite. Winter undertakes the entire quest in Book 7 to find his brother and undo the enchantment."
+  },
+  {
+    category: "Books 6–9", catClass: "cat-arc2",
+    question: "In Book 8: Escaping Peril, what is revealed about the SkyWing Queen Ruby's true identity?",
+    choices: ["She is actually Scarlet disguised using animus magic", "She was originally named Tourmaline and enchanted by Chameleon to forget herself", "She is half-NightWing and was hiding her heritage", "She is Peril's long-lost twin"],
+    answer: 1,
+    explanation: "Ruby was originally the SkyWing Tourmaline — a dragon Scarlet saw as a rival. Chameleon enchanted Tourmaline to become the more pliable 'Ruby' and forget her past. Peril eventually breaks the enchantment, restoring Tourmaline's memory."
+  },
+  {
+    category: "Books 6–9", catClass: "cat-arc2",
+    question: "In Book 9: Talons of Power, whose mind does Moon hear reaching out to her through her prophetic visions in Book 6, and who is finally freed in Book 9?",
+    choices: ["Fathom, an ancient SeaWing animus", "Darkstalker, an ancient NightWing/IceWing animus sealed beneath a mountain", "Clearsight, a legendary NightWing seer", "Albatross, the first known animus dragon"],
+    answer: 1,
+    explanation: "Darkstalker — a terrifyingly powerful ancient NightWing/IceWing hybrid with both animus magic and mind-reading — had been sealed under a mountain for thousands of years. Turtle accidentally frees him in Book 9, setting off the arc's climax."
+  },
+  {
+    category: "Books 6–9", catClass: "cat-arc2",
+    question: "In Book 9, Turtle secretly concealed his animus powers for years. What enchanted object did he use to hide them?",
+    choices: ["A carved wooden token that blurred others' memories", "An enchanted pebble that made everyone overlook his magic", "A scale from his sister Anemone", "A bracelet he never removed"],
+    answer: 1,
+    explanation: "Turtle enchanted an ordinary pebble so that nobody would ever notice him using his powers — including his family. He was terrified of what he might become if he used his magic freely, having seen what animus magic does to a dragon's soul."
+  },
+
+  // ── POWERS & MAGIC ────────────────────────────────────────────────────────
+  {
+    category: "Powers & Magic", catClass: "cat-magic",
+    question: "What is an 'animus' dragon, and what risk comes with using the power?",
+    choices: ["A dragon born without any elemental breath — they compensate with physical strength", "A dragon who can enchant objects or beings to do almost anything, but each enchantment slowly erodes their soul", "A dragon immune to all other dragons' abilities", "A dragon that can communicate telepathically across any distance"],
+    answer: 1,
+    explanation: "Animus dragons can enchant nearly anything with a spoken command. The danger is that each enchantment chips away at their soul, gradually making them colder, crueler, and indifferent to others' suffering — as happened to Darkstalker."
+  },
+  {
+    category: "Powers & Magic", catClass: "cat-magic",
+    question: "What were the two special powers that NightWings historically claimed to possess?",
+    choices: ["Invisibility and super speed", "Prophecy (seeing the future) and the ability to read minds", "Animus magic and control over shadows", "Enhanced strength at night and immunity to fire"],
+    answer: 1,
+    explanation: "NightWings claimed the powers of prophecy and mind-reading. In truth, most NightWings had lost these gifts — moving to a volcanic island near only two moons instead of three stripped most dragons of any real power. Moon's abilities are genuinely rare."
+  },
+  {
+    category: "Powers & Magic", catClass: "cat-magic",
+    question: "What makes Peril (the SkyWing from Book 8) lethal to other dragons even when she doesn't want to be?",
+    choices: ["Her acid saliva corrodes scales on contact", "She was born with 'firescales' — her touch burns and kills any dragon who isn't protected", "Her mind is involuntarily broadcast as a psychic blast", "She exhales a cloud of toxic fumes when frightened"],
+    answer: 1,
+    explanation: "Peril has firescales — her entire body burns at temperatures that kill on contact. Queen Scarlet kept her as an arena champion because no opponent could survive touching her. Clay is the only dragon she can touch safely, due to his MudWing resistance to heat."
+  },
+  {
+    category: "Powers & Magic", catClass: "cat-magic",
+    question: "Who is Peril's father, and what is unusual about him for a RainWing?",
+    choices: ["Smolder of the SandWings, who raised her in disguise", "Chameleon — a RainWing who cannot change colors, who uses stolen scrolls to transform into other dragons", "A nameless NightWing scholar from the volcanic island", "General Tempest, a SkyWing with hidden animus powers"],
+    answer: 1,
+    explanation: "Chameleon is a RainWing outcast who cannot change his colors — a significant disability in RainWing society. He stole enchanted NightWing scales and scrolls that let him transform into other dragon types, and used this ability to work as a spy for multiple queens."
+  },
+  {
+    category: "Powers & Magic", catClass: "cat-magic",
+    question: "Anemone is a SeaWing animus princess introduced in Book 2. What concern arises about her as the series progresses?",
+    choices: ["She secretly works for Darkstalker before he is freed", "Her overuse of animus magic is gradually corrupting her personality and making her ruthless", "She can't control when her enchantments activate", "Her powers only work underwater"],
+    answer: 1,
+    explanation: "As Anemone uses her animus powers more — especially enchanting objects for herself and others — her personality visibly darkens. She becomes colder and more willing to hurt others, illustrating the soul-corruption danger that all animus dragons face."
+  },
+  {
+    category: "Powers & Magic", catClass: "cat-magic",
+    question: "In Book 6, the mysterious voice Moon hears in her visions turns out to belong to Darkstalker. Why can he reach her mind while sealed away?",
+    choices: ["He created Moon's prophetic powers before he was sealed", "His animus-enhanced mind stayed conscious through his imprisonment and can reach other mind-readers", "He possesses Moon's body when she sleeps", "Moon accidentally read his mind through the mountain stone"],
+    answer: 1,
+    explanation: "Darkstalker's mind never truly went dormant — he used his animus magic and mind-reading to stay aware and reach out. When Moon's prophetic abilities began manifesting, she became a beacon he could communicate with, allowing him to slowly influence her and learn about the outside world."
+  },
+];
+
+let questionPool = [];
+let currentIndex = 0;
+let correct = 0;
+let wrong = 0;
+let streak = 0;
+let bestStreak = 0;
+let answered = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startGame() {
+  const shuffled = shuffle(ALL_QUESTIONS);
+  questionPool = shuffled;
+  currentIndex = 0; correct = 0; wrong = 0; streak = 0; bestStreak = 0;
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('results-screen').classList.remove('show');
+  document.getElementById('game-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questionPool[currentIndex];
+  const total = questionPool.length;
+
+  document.getElementById('progress-fill').style.width = ((currentIndex / total) * 100) + '%';
+  document.getElementById('q-counter').textContent = `Question ${currentIndex + 1} of ${total}`;
+
+  const catEl = document.getElementById('q-category');
+  catEl.textContent = q.category;
+  catEl.className = 'category-badge ' + q.catClass;
+
+  document.getElementById('question-text').textContent = q.question;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+
+  const indices = shuffle([0, 1, 2, 3]);
+  indices.forEach((origIdx, displayIdx) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.dataset.correct = (origIdx === q.answer) ? '1' : '0';
+    btn.innerHTML = `<span class="letter">${letters[displayIdx]}</span>${q.choices[origIdx]}`;
+    btn.onclick = () => selectAnswer(btn, q);
+    choicesEl.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.classList.remove('show');
+  nextBtn.textContent = currentIndex < questionPool.length - 1 ? 'NEXT QUESTION →' : 'SEE RESULTS →';
+
+  updateStrip();
+}
+
+function selectAnswer(clickedBtn, q) {
+  if (answered) return;
+  answered = true;
+
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+  const isCorrect = clickedBtn.dataset.correct === '1';
+  if (isCorrect) {
+    clickedBtn.classList.add('correct');
+    correct++; streak++;
+    if (streak > bestStreak) bestStreak = streak;
+  } else {
+    clickedBtn.classList.add('wrong');
+    wrong++; streak = 0;
+    document.querySelectorAll('.choice-btn').forEach(b => {
+      if (b.dataset.correct === '1') b.classList.add('reveal');
+    });
+  }
+
+  const fb = document.getElementById('feedback');
+  fb.innerHTML = `<strong>${isCorrect ? 'CORRECT!' : 'WRONG'}</strong>${q.explanation}`;
+  fb.className = `feedback show ${isCorrect ? 'correct-fb' : 'wrong-fb'}`;
+  document.getElementById('next-btn').classList.add('show');
+  updateStrip();
+}
+
+function updateStrip() {
+  document.getElementById('score-correct').textContent = correct;
+  document.getElementById('score-wrong').textContent = wrong;
+  document.getElementById('score-streak').textContent = streak;
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= questionPool.length) showResults();
+  else renderQuestion();
+}
+
+function showResults() {
+  document.getElementById('game-screen').classList.add('hidden');
+  document.getElementById('results-screen').classList.add('show');
+
+  const total = questionPool.length;
+  const pct = Math.round((correct / total) * 100);
+  document.getElementById('final-score-pct').textContent = pct + '%';
+  document.getElementById('final-score-frac').textContent = `${correct} / ${total} correct`;
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-streak').textContent = bestStreak;
+  document.getElementById('progress-fill').style.width = '100%';
+
+  let icon, title, tagline, rank;
+  if (pct === 100) {
+    icon = '⚡'; title = 'Darkstalker\'s Equal!'; tagline = 'Perfect score — your knowledge of Pyrrhia is beyond mortal.'; rank = 'LEGEND';
+  } else if (pct >= 85) {
+    icon = '🐉'; title = 'Champion of Pyrrhia!'; tagline = 'A hero-worthy performance. The dragonets would be proud.'; rank = 'CHAMPION';
+  } else if (pct >= 70) {
+    icon = '🌊'; title = 'Seasoned Scholar!'; tagline = 'You clearly know your way around Jade Mountain.'; rank = 'SCHOLAR';
+  } else if (pct >= 50) {
+    icon = '🌧'; title = 'Promising Dragonet'; tagline = 'A decent showing — revisit the scrolls and try again.'; rank = 'DRAGONET';
+  } else {
+    icon = '🥚'; title = 'Still in the Egg'; tagline = 'The prophecy has not yet found you. Keep reading.'; rank = 'HATCHLING';
+  }
+
+  document.getElementById('results-icon').textContent = icon;
+  document.getElementById('results-title').textContent = title;
+  document.getElementById('results-tagline').textContent = tagline;
+  document.getElementById('stat-rank').textContent = rank;
+}
+
+function showStart() {
+  document.getElementById('results-screen').classList.remove('show');
+  document.getElementById('game-screen').classList.add('hidden');
+  document.getElementById('start-screen').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
